@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>COMPUNCTION · Фанатский хоррор Roblox</title>
+  <!-- Готические шрифты + чистый текст -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ----- ПЕРЕМЕННЫЕ (ТЁМНАЯ ТЕМА) ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #050202;
+      --bg-noise: repeating-radial-gradient(circle at 30% 40%, rgba(60,0,0,0.25) 0px, transparent 3px);
+      --text: #f0e7dc;
+      --accent: #b01010;
+      --accent-glow: #6e0000;
+      --card-bg: rgba(15, 5, 5, 0.8);
+      --card-border: #4f0a0a;
+      --header-glow: 0 0 35px #b01010;
+      --shadow: 0 20px 40px -10px #000000ee;
+      --font-head: 'Cormorant Garamond', serif;
+      --font-body: 'Montserrat', sans-serif;
+      --overlay-noise: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc4IiBudW1PY3RhdmVzPSI0IiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wNyIvPjwvc3ZnPg==');
+      --blood-stain: radial-gradient(circle at 20% 30%, #a0101040, transparent 70%);
+      --transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+    }
+
+    body.light-theme {
+      --bg: #fdf4e3;
+      --bg-noise: repeating-linear-gradient(45deg, rgba(160,120,90,0.06) 0px, transparent 4px);
+      --text: #1c110d;
+      --accent: #b22222;
+      --accent-glow: #8b1a1a55;
+      --card-bg: rgba(255, 245, 230, 0.85);
+      --card-border: #a15a5a;
+      --header-glow: 0 0 25px #b2222266;
+      --shadow: 0 12px 28px rgba(70, 40, 20, 0.25);
+      --blood-stain: radial-gradient(circle at 20% 30%, #b2222240, transparent 70%);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      transition: background-color 0.3s, color 0.2s;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Шум + параллакс */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--bg-noise), var(--overlay-noise);
+      background-size: 300px 300px, cover;
+      background-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.55;
+      transition: opacity 0.3s;
+      will-change: background-position;
+    }
+
+    body.light-theme::after { opacity: 0.35; }
+
+    .wrapper {
+      position: relative;
+      z-index: 5;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 28px 50px;
+    }
+
+    /* ----- УЛУЧШЕННЫЙ ГЛИТЧ (RGB сдвиг + шум) ----- */
+    .glitch-active {
+      animation: rgbGlitch 0.18s steps(3) 2, flashNoise 0.25s;
+    }
+
+    @keyframes rgbGlitch {
+      0% { transform: skewX(0deg); filter: brightness(1) contrast(1) hue-rotate(0deg); }
+      20% { transform: skewX(5deg); filter: brightness(1.8) contrast(2.2) hue-rotate(40deg); }
+      40% { transform: skewX(-4deg); filter: brightness(0.6) contrast(2.8) hue-rotate(-30deg); }
+      60% { transform: skewX(2deg); filter: brightness(1.5) sepia(0.7) hue-rotate(20deg); }
+      80% { transform: skewX(-1deg); filter: brightness(0.9) contrast(1.4); }
+      100% { transform: skewX(0deg); filter: none; }
+    }
+
+    @keyframes flashNoise {
+      0%,100% { opacity: 1; }
+      40% { opacity: 0.4; background-color: #3f0000; }
+      70% { opacity: 0.85; background-color: #0a0000; }
+    }
+
+    /* Анимации появления с задержками */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.8s cubic-bezier(0.15, 0.9, 0.25, 1), transform 0.8s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Шапка с кнопкой игры */
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 25px;
+      position: relative;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(4rem, 14vw, 7rem);
+      font-weight: 700;
+      letter-spacing: 10px;
+      text-transform: uppercase;
+      color: var(--text);
+      text-shadow: var(--header-glow);
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+      transition: text-shadow 0.3s;
+    }
+
+    .subhead {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-style: italic;
+      letter-spacing: 4px;
+      color: var(--accent);
+      border-top: 1px dashed var(--accent);
+      display: inline-block;
+      padding-top: 12px;
+    }
+
+    /* Кнопка "Играть в Roblox" */
+    .play-btn-container {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .roblox-play-btn {
+      background: var(--accent);
+      color: #0a0000;
+      border: 2px solid #ff5555;
+      padding: 14px 36px;
+      border-radius: 60px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-head);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px #b01010, 0 8px 0 #4a0000;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(0);
+    }
+
+    .roblox-play-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 45px #ff3333, 0 10px 0 #4a0000;
+      background: #c51515;
+      color: #fff1e0;
+    }
+
+    .roblox-play-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 35px #b01010, 0 4px 0 #4a0000;
+    }
+
+    /* Панель управления */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin: 25px 0 15px;
+      gap: 20px;
+    }
+
+    .lang-switch { display: flex; gap: 12px; }
+    .lang-btn {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--text);
+      font-size: 1.1rem;
+      padding: 8px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      background-color: var(--card-bg);
+      transition: var(--transition);
+      font-weight: 600;
+      box-shadow: 0 0 12px #2a0000;
+    }
+    .lang-btn:hover {
+      background: var(--accent);
+      color: #f3e9da;
+      border-color: #cc3333;
+      box-shadow: 0 0 22px var(--accent);
+      transform: scale(1.05);
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 24px red;
+    }
+
+    /* Мобильное выпадающее меню языков */
+    .lang-dropdown { display: none; position: relative; }
+    .lang-dropdown-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .lang-dropdown-content {
+      display: none;
+      position: absolute;
+      top: 115%;
+      left: 0;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid var(--accent);
+      border-radius: 24px;
+      padding: 10px 4px;
+      z-index: 30;
+      min-width: 160px;
+      box-shadow: 0 15px 30px #00000080;
+    }
+    .lang-dropdown-content .lang-option {
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 30px;
+      transition: background 0.15s;
+      color: var(--text);
+    }
+    .lang-dropdown-content .lang-option:hover { background: var(--accent); color: #f2e0d0; }
+    .lang-dropdown.active .lang-dropdown-content { display: block; }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .theme-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      border-radius: 40px;
+      width: 62px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: var(--transition);
+    }
+    .theme-knob {
+      width: 24px; height: 24px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: transform 0.25s;
+      box-shadow: 0 0 14px #ff4d4d;
+    }
+    body.light-theme .theme-knob { transform: translateX(30px); background: #b11; }
+
+    .glitch-toggle-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      font-size: 1rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 10px #1f0000;
+    }
+    .glitch-toggle-btn:hover {
+      background: var(--accent);
+      color: #111;
+      box-shadow: 0 0 25px var(--accent);
+    }
+
+    /* Карточки */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 3rem;
+      margin: 60px 0 35px;
+      border-left: 12px solid var(--accent);
+      padding-left: 24px;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-shadow: 0 0 12px #5e0000;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 35px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.4s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--blood-stain);
+      pointer-events: none;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 130px; height: 130px;
+      background: radial-gradient(circle at 100% 100%, rgba(180,10,10,0.3), transparent 75%);
+      pointer-events: none;
+      border-radius: 0 0 28px 0;
+    }
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 0 45px rgba(180, 10, 10, 0.8), 0 20px 35px #000000;
+      border-color: var(--accent);
+    }
+
+    .card h3 {
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      color: var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      letter-spacing: 2px;
+    }
+
+    .card p { font-size: 1rem; margin-top: 12px; }
+    .card .sub {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    /* Футер */
+    .footer {
+      margin-top: 90px;
+      text-align: center;
+      font-size: 0.95rem;
+      border-top: 1px solid var(--accent);
+      padding-top: 40px;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    /* Адаптив */
+    @media (max-width: 700px) {
+      .wrapper { padding: 16px; }
+      .control-bar { flex-direction: column; align-items: stretch; }
+      .lang-switch { display: none; }
+      .lang-dropdown { display: block; }
+      .theme-toggle { justify-content: space-between; }
+      .section-title { font-size: 2.3rem; }
+      .glitch-toggle-btn { justify-content: center; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1f0a0a; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <!-- Кнопка отключения глитча (глаз) -->
+  <div style="display: flex; justify-content: flex-start; margin-bottom: 15px;">
+    <button class="glitch-toggle-btn" id="glitchToggleBtn" data-i18n="disable_glitch">👁️ Отключить помехи</button>
+  </div>
+
+  <header class="header fade-up">
+    <h1 data-i18n="title">COMPUNCTION</h1>
+    <div class="subhead" data-i18n="subtitle">Where the Sinful Harvest Begins</div>
+    <!-- ССЫЛКА НА ИГРУ (ROBLOX) -->
+    <div class="play-btn-container">
+      <a href="#" class="roblox-play-btn" id="playGameLink" target="_blank">
+        <span>🎮</span> <span data-i18n="play_now">ИГРАТЬ В ROBLOX</span> <span>🩸</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Панель: языки + тема -->
+  <div class="control-bar fade-up">
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+      <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+      <button class="lang-btn" data-lang="zh">🇨🇳 中文</button>
+      <button class="lang-btn" data-lang="ja">🇯🇵 日本語</button>
+    </div>
+    <!-- Мобильное меню языков -->
+    <div class="lang-dropdown" id="langDropdown">
+      <div class="lang-dropdown-btn" id="dropdownToggle">
+        <span id="currentLangFlag">🇷🇺</span> <span id="currentLangText">Русский</span> ▼
+      </div>
+      <div class="lang-dropdown-content">
+        <div class="lang-option" data-lang="ru">🇷🇺 Русский</div>
+        <div class="lang-option" data-lang="en">🇬🇧 English</div>
+        <div class="lang-option" data-lang="zh">🇨🇳 中文</div>
+        <div class="lang-option" data-lang="ja">🇯🇵 日本語</div>
+      </div>
+    </div>
+
+    <div class="theme-toggle">
+      <span style="color:var(--text); font-size:1.4rem;">🌙</span>
+      <div class="theme-btn" id="themeToggle"><div class="theme-knob"></div></div>
+      <span style="color:var(--text); font-size:1.4rem;">☀️</span>
+    </div>
+  </div>
+
+  <!-- Лор -->
+  <section class="fade-up">
+    <h2 class="section-title" data-i18n="lore_title">📜 Лор</h2>
+    <div style="background: var(--card-bg); padding: 30px; border-radius: 28px; border-left: 10px solid var(--accent); backdrop-filter: blur(8px);">
+      <p data-i18n="lore_desc">Неизвестный житель Roblox получил неограниченную силу и стал злым коллекционером душ, заточая жертв в мире, где Безумные Киллеры охотятся на Выживших.</p>
+    </div>
+  </section>
+
+  <!-- Киллеры -->
+  <section class="fade-up">
+    <h2 class="section-title" data-i18n="killers_title">🔪 Киллеры</h2>
+    <div class="card-grid">
+      <div class="card"><h3 data-i18n="k1_name">Паралич</h3><p class="sub" data-i18n="k1_sub">Эксперимент #1725 · Bent Lab</p><p data-i18n="k1_desc">Чёрный антропоморфный кот с голубыми внутренностями и крыльями. Растёт, пожирая души. Друг Гостя 1332. Трагическая судьба в стенах лаборатории.</p></div>
+      <div class="card"><h3 data-i18n="k2_name">Ашура</h3><p class="sub" data-i18n="k2_sub">Проклятая японка</p><p data-i18n="k2_desc">Семья была проклята. Умерла от ожогов после изгнания людьми с омамори/офуда, но была «спасена» Им в последний миг.</p></div>
+      <div class="card"><h3 data-i18n="k3_name">Флафин</h3><p class="sub" data-i18n="k3_sub">Обычный флафин</p><p data-i18n="k3_desc">Выжил после рейда на Bent Lab. Никто не знает, почему ОН забрал именно его. В его глазах — пустота.</p></div>
+    </div>
+  </section>
+
+  <!-- Выжившие -->
+  <section class="fade-up">
+    <h2 class="section-title" data-i18n="survivors_title">🛡️ Выжившие</h2>
+    <div class="card-grid">
+      <div class="card"><h3 data-i18n="s1_name">Гость</h3><p data-i18n="s1_desc">Неизвестный номер. Базовый персонаж-обучение.</p></div>
+      <div class="card"><h3 data-i18n="s2_name">Латта</h3><p data-i18n="s2_desc">Единственная девушка, любительница кофе.</p></div>
+      <div class="card"><h3 data-i18n="s3_name">Ланчер</h3><p data-i18n="s3_desc">Эксперт по ракетному оружию.</p></div>
+      <div class="card"><h3 data-i18n="s4_name">Билдер Гай</h3><p data-i18n="s4_desc">Строитель, мастер баррикад.</p></div>
+      <div class="card"><h3 data-i18n="s5_name">Сворт</h3><p data-i18n="s5_desc">Мастер холодного оружия.</p></div>
+      <div class="card"><h3 data-i18n="s6_name">Кид</h3><p data-i18n="s6_desc">Гиперактивный мальчик с рогаткой.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer fade-up">
+    <p data-i18n="footer_text">Фанатский сайт. Compunction является частью вселенной Roblox. Создано Студией Игр "Lemans".</p>
+  </footer>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- ПЕРЕВОДЫ (добавлен play_now) ----------
+    const translations = {
+      ru: { title:"COMPUNCTION", subtitle:"Где начинается грешный урожай", play_now:"🎮 ИГРАТЬ В ROBLOX 🩸",
+            disable_glitch:"👁️ Отключить помехи", enable_glitch:"👁️ Включить помехи",
+            lore_title:"📜 Лор", lore_desc:"Неизвестный житель Roblox получил неограниченную силу и стал злым коллекционером душ, заточая жертв в мире, где Безумные Киллеры охотятся на Выживших.",
+            killers_title:"🔪 Киллеры", k1_name:"Паралич", k1_sub:"Эксперимент #1725 · Bent Lab", k1_desc:"Чёрный антропоморфный кот с голубыми внутренностями и крыльями. Растёт, пожирая души. Друг Гостя 1332. Трагическая судьба в стенах лаборатории.",
+            k2_name:"Ашура", k2_sub:"Проклятая японка", k2_desc:"Семья была проклята. Умерла от ожогов после изгнания людьми с омамори/офуда, но была «спасена» Им в последний миг.",
+            k3_name:"Флафин", k3_sub:"Обычный флафин", k3_desc:"Выжил после рейда на Bent Lab. Никто не знает, почему ОН забрал именно его. В его глазах — пустота.",
+            survivors_title:"🛡️ Выжившие", s1_name:"Гость", s1_desc:"Неизвестный номер. Базовый персонаж-обучение.", s2_name:"Латта", s2_desc:"Единственная девушка, любительница кофе.",
+            s3_name:"Ланчер", s3_desc:"Эксперт по ракетному оружию.", s4_name:"Билдер Гай", s4_desc:"Строитель, мастер баррикад.", s5_name:"Сворт", s5_desc:"Мастер холодного оружия.",
+            s6_name:"Кид", s6_desc:"Гиперактивный мальчик с рогаткой.", footer_text:"Фанатский сайт. Compunction является частью вселенной Roblox. Создано Студией Игр \"Lemans\"." },
+      en: { title:"COMPUNCTION", subtitle:"Where the Sinful Harvest Begins", play_now:"🎮 PLAY ON ROBLOX 🩸",
+            disable_glitch:"👁️ Disable Glitch", enable_glitch:"👁️ Enable Glitch",
+            lore_title:"📜 Lore", lore_desc:"An unknown Robloxian gained unlimited power and became an evil soul collector, trapping victims in a world where Mad Killers hunt Survivors.",
+            killers_title:"🔪 The Killers", k1_name:"Paralysis", k1_sub:"Experiment #1725 · Bent Lab", k1_desc:"Black anthropomorphic cat with blue innards and wings. Grows by devouring souls. Friend of Guest 1332. A tragic experiment.",
+            k2_name:"Ashura", k2_sub:"Cursed Japanese woman", k2_desc:"Her family was cursed. Burned to death after being driven out with omamori/ofuda, but was 'saved' by Him at the last moment.",
+            k3_name:"Flaffin", k3_sub:"Ordinary Flaffin", k3_desc:"Survived the Bent Lab raid. No one knows why HE took him. His eyes are empty.",
+            survivors_title:"🛡️ Survivors", s1_name:"Guest", s1_desc:"Unknown number. Tutorial character.", s2_name:"Latta", s2_desc:"The only girl, coffee lover.",
+            s3_name:"Launcher", s3_desc:"Rocket weapon expert.", s4_name:"Builder Guy", s4_desc:"Builder, master of barricades.", s5_name:"Sworth", s5_desc:"Cold weapon master.",
+            s6_name:"Kid", s6_desc:"Hyperactive boy with a slingshot.", footer_text:"Fan site. Compunction is part of the Roblox universe. Created by Lemans Game Studio." },
+      zh: { title:"COMPUNCTION", subtitle:"罪恶收割之始", play_now:"🎮 在ROBLOX游玩 🩸",
+            disable_glitch:"👁️ 关闭故障", enable_glitch:"👁️ 开启故障",
+            lore_title:"📜 背景故事", lore_desc:"一位未知的Roblox居民获得了无限力量，成为邪恶的灵魂收藏家，将受害者困在疯狂杀手追捕幸存者的世界中。",
+            killers_title:"🔪 杀手", k1_name:"麻痹", k1_sub:"实验体 #1725 · Bent实验室", k1_desc:"黑色人形猫，蓝色内脏与翅膀。吞噬灵魂成长。Guest 1332的朋友。实验室悲剧。",
+            k2_name:"阿修罗", k2_sub:"被诅咒的日本女性", k2_desc:"家族受诅咒。被村民用护符驱赶后烧死，但在最后一刻被「他」拯救。",
+            k3_name:"弗拉芬", k3_sub:"普通的弗拉芬", k3_desc:"在Bent实验室突袭中幸存。无人知晓为何「他」带走了它。眼神空洞。",
+            survivors_title:"🛡️ 幸存者", s1_name:"Guest", s1_desc:"编号未知，教程角色。", s2_name:"拉塔", s2_desc:"唯一的女孩，咖啡爱好者。", s3_name:"发射器", s3_desc:"火箭武器专家。",
+            s4_name:"建筑工", s4_desc:"建造者，路障大师。", s5_name:"斯沃斯", s5_desc:"冷兵器大师。", s6_name:"基德", s6_desc:"拿着弹弓的多动男孩。",
+            footer_text:"粉丝网站。Compunction 属于 Roblox 宇宙。由 Lemans 游戏工作室创作。" },
+      ja: { title:"COMPUNCTION", subtitle:"罪深き収穫の始まり", play_now:"🎮 ROBLOXで遊ぶ 🩸",
+            disable_glitch:"👁️ グリッチ無効", enable_glitch:"👁️ グリッチ有効",
+            lore_title:"📜 伝承", lore_desc:"未知のRoblox住人が無限の力を得て邪悪な魂の収集者となり、狂気のキラーが生存者を狩る世界に犠牲者を閉じ込める。",
+            killers_title:"🔪 キラー", k1_name:"パラリシス", k1_sub:"実験体 #1725 · Bent Lab", k1_desc:"青い内臓と翼を持つ黒い人型の猫。魂を喰らって成長。Guest 1332の友。",
+            k2_name:"アシュラ", k2_sub:"呪われた日本人女性", k2_desc:"家族が呪われ、お守り/札で追われ火傷で死亡。しかし「彼」に最後の瞬間救われた。",
+            k3_name:"フラフィン", k3_sub:"普通のフラフィン", k3_desc:"Bent Lab襲撃を生き延びた。なぜ「彼」が連れて行ったのかは不明。",
+            survivors_title:"🛡️ 生存者", s1_name:"ゲスト", s1_desc:"番号不明。チュートリアルキャラ。", s2_name:"ラッタ", s2_desc:"唯一の女の子、コーヒー好き。",
+            s3_name:"ランチャー", s3_desc:"ロケット兵器の専門家。", s4_name:"ビルダーガイ", s4_desc:"建築家、バリケードの達人。", s5_name:"スワース", s5_desc:"冷兵器マスター。",
+            s6_name:"キッド", s6_desc:"パチンコを持つ多動の少年。", footer_text:"ファンサイト。CompunctionはRobloxユニバースの一部です。Lemansゲームスタジオ制作。" }
+    };
+
+    const body = document.body;
+    const glitchBtn = document.getElementById('glitchToggleBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const langBtns = document.querySelectorAll('.lang-btn');
+    const dropdownToggle = document.getElementById('dropdownToggle');
+    const langDropdown = document.getElementById('langDropdown');
+    const langOptions = document.querySelectorAll('.lang-option');
+    const currentLangFlag = document.getElementById('currentLangFlag');
+    const currentLangText = document.getElementById('currentLangText');
+    const playLink = document.getElementById('playGameLink');
+
+    let currentLang = 'ru';
+    let glitchEnabled = true;
+    let glitchInterval = null;
+    const GLITCH_DELAY = 13000; // 13 секунд
+
+    // Обработчик ссылки на игру (заглушка, можно заменить на реальную ссылку)
+    playLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Показываем модальное уведомление в стиле сайта
+      window.open('https://www.roblox.com/games/128325009618911/Compuction', '_blank');
+    });
+
+    // Применить язык
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const dict = translations[lang] || translations.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerText = dict[key];
+      });
+      langBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+      const flagMap = { ru:'🇷🇺', en:'🇬🇧', zh:'🇨🇳', ja:'🇯🇵' };
+      const nameMap = { ru:'Русский', en:'English', zh:'中文', ja:'日本語' };
+      currentLangFlag.textContent = flagMap[lang] || '🇷🇺';
+      currentLangText.textContent = nameMap[lang] || 'Русский';
+      updateGlitchButtonText();
+      localStorage.setItem('compunction-lang', lang);
+    }
+
+    function updateGlitchButtonText() {
+      const dict = translations[currentLang] || translations.en;
+      glitchBtn.innerText = dict[glitchEnabled ? 'disable_glitch' : 'enable_glitch'];
+    }
+
+    function detectBrowserLang() {
+      const nav = (navigator.language || 'en').split('-')[0];
+      return ['ru','en','zh','ja'].includes(nav) ? nav : 'en';
+    }
+
+    // Тема
+    function setTheme(isLight) {
+      body.classList.toggle('light-theme', isLight);
+      localStorage.setItem('compunction-theme', isLight ? 'light' : 'dark');
+    }
+    function toggleTheme() { setTheme(!body.classList.contains('light-theme')); }
+
+    // Глитч
+    function triggerGlitch() {
+      if (!glitchEnabled) return;
+      body.classList.add('glitch-active');
+      setTimeout(() => body.classList.remove('glitch-active'), 220);
+    }
+    function startGlitchInterval() {
+      if (glitchInterval) clearInterval(glitchInterval);
+      if (glitchEnabled) glitchInterval = setInterval(triggerGlitch, GLITCH_DELAY);
+    }
+    function stopGlitchInterval() {
+      if (glitchInterval) { clearInterval(glitchInterval); glitchInterval = null; }
+    }
+    function setGlitchEnabled(enabled) {
+      glitchEnabled = enabled;
+      localStorage.setItem('compunction-glitch', enabled ? 'on' : 'off');
+      enabled ? startGlitchInterval() : stopGlitchInterval();
+      updateGlitchButtonText();
+    }
+    function toggleGlitch() { setGlitchEnabled(!glitchEnabled); }
+
+    // Загрузка настроек
+    function loadPreferences() {
+      const savedLang = localStorage.getItem('compunction-lang') || detectBrowserLang();
+      applyLanguage(savedLang);
+      const savedTheme = localStorage.getItem('compunction-theme');
+      setTheme(savedTheme === 'light');
+      const savedGlitch = localStorage.getItem('compunction-glitch');
+      setGlitchEnabled(savedGlitch !== 'off');
+    }
+
+    // Intersection Observer (fade-up)
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    fadeElements.forEach(el => observer.observe(el));
+
+    // Параллакс фона (улучшенный)
+    let rafPending = false;
+    function handleParallax(e) {
+      if (!rafPending) {
+        requestAnimationFrame(() => {
+          const x = (e.clientX / window.innerWidth - 0.5) * 22;
+          const y = (e.clientY / window.innerHeight - 0.5) * 22;
+          body.style.backgroundPosition = `${x}px ${y}px`;
+          rafPending = false;
+        });
+        rafPending = true;
+      }
+    }
+    document.addEventListener('mousemove', handleParallax);
+    const stylePar = document.createElement('style');
+    stylePar.textContent = `body { background-position: 0 0; transition: background-position 0.1s linear; }`;
+    document.head.appendChild(stylePar);
+
+    // Обработчики
+    langBtns.forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+    themeToggle.addEventListener('click', toggleTheme);
+    glitchBtn.addEventListener('click', toggleGlitch);
+
+    // Мобильное меню
+    dropdownToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdown.classList.toggle('active');
+    });
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) langDropdown.classList.remove('active');
+    });
+    langOptions.forEach(opt => {
+      opt.addEventListener('click', () => {
+        applyLanguage(opt.dataset.lang);
+        langDropdown.classList.remove('active');
+      });
+    });
+
+    // Инициализация
+    loadPreferences();
+    setTimeout(() => {
+      fadeElements.forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('visible'); });
+      if (glitchEnabled) setTimeout(triggerGlitch, 500);
+    }, 150);
+  })();
+</script>
+</body>
+</html>
